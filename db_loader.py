@@ -11,8 +11,8 @@ Responsibilities
 Incremental Logic
 ─────────────────
   Before scraping, the pipeline fetches all (law_number, year) already in
-  PostgreSQL.  The scraper skips those keys.  Any newly scraped laws are
-  inserted via ON CONFLICT DO UPDATE (idempotent upsert).
+  PostgreSQL. The scraper skips those keys. Newly scraped laws are written
+  with an idempotent insert-or-update operation.
 """
 
 import logging
@@ -133,11 +133,17 @@ class DBLoader:
         Insert or update a law record.  Returns the law_id UUID.
         Uses the upsert_law stored procedure defined in schema.sql.
         """
-        # Map unknown categories / statuses to safe defaults
+        # Normalize source-specific labels to the PostgreSQL enum values.
+        category_aliases = {
+            "قرار رئاسي": "قرار",
+            "قرار وزاري": "قرار",
+            "اتفاقية دولية": "اتفاقية",
+        }
         valid_categories = {"قانون", "مرسوم", "قرار", "لائحة", "دستور", "اتفاقية", "أخرى"}
         valid_statuses   = {"ساري", "ملغي", "معدل", "موقوف"}
 
-        safe_category = category if category in valid_categories else "أخرى"
+        normalized_category = category_aliases.get(category, category)
+        safe_category = normalized_category if normalized_category in valid_categories else "أخرى"
         safe_status   = status   if status   in valid_statuses   else "ساري"
 
         parsed_date: Optional[date] = None
@@ -223,12 +229,13 @@ class DBLoader:
 
         Returns
         -------
-        Summary dict: {inserted, updated, articles_total, failed}.
+        Summary dict: {loaded, articles_total, failed}. ``loaded`` includes
+        both inserts and updates because the database operation is an upsert.
         """
         pdf_uris  = pdf_uris  or {}
         json_uris = json_uris or {}
 
-        stats = {"inserted": 0, "articles_total": 0, "failed": 0}
+        stats = {"loaded": 0, "articles_total": 0, "failed": 0}
 
         for law in laws:
             law_number = law["law_number"]
@@ -249,7 +256,7 @@ class DBLoader:
                     raw_text     = law.get("raw_text"),
                 )
                 art_count = self.upsert_articles(law_id, law.get("articles", []))
-                stats["inserted"]       += 1
+                stats["loaded"]         += 1
                 stats["articles_total"] += art_count
             except Exception as exc:
                 logger.error("Failed to load law %s: %s", key, exc)
@@ -257,7 +264,7 @@ class DBLoader:
 
         logger.info(
             "DB load complete: %d laws, %d articles, %d failed",
-            stats["inserted"], stats["articles_total"], stats["failed"],
+            stats["loaded"], stats["articles_total"], stats["failed"],
         )
         return stats
 
