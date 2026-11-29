@@ -58,7 +58,7 @@ Each article record identifies its law and article, source, retrieval date, text
 - Check amendments, implementing regulations, and current agency guidance before adding time-sensitive rules.
 - Record uncertainty or source gaps instead of presenting an unverified claim as current law.
 
-The collection includes recent selections on real-estate registration, civil-service leave, universal health insurance, constructed-property tax, electronic signatures, and competition law. Some current service pages lag behind later statutory changes; the source catalog marks known cases so they are not mistaken for the latest law.
+The collection includes recent selections on real-estate registration, civil-service leave, universal health insurance, constructed-property tax, electronic signatures, and competition law. It also covers Civil Code Articles 181–183 on restitution of undue payments and early payments, using the government-hosted law text and recording the statutory conditions and exceptions. Some current service pages lag behind later statutory changes; the source catalog marks known cases so they are not mistaken for the latest law.
 
 `Datasets/citizen_law_priority_catalog.json` ranks 33 laws by expected everyday usefulness. The order is not based on measured search volume. Laws should be consolidated against their amendments before their summaries are used for case-specific guidance.
 
