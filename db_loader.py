@@ -20,12 +20,13 @@ import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 from typing import Generator, Optional
 
 import psycopg2
 import psycopg2.extras
 
-from config import DBConfig, LogConfig
+from config import BASE_DIR, DBConfig, LogConfig
 
 # ─── Logging ────────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -94,13 +95,16 @@ class DBLoader:
             cur.close()
 
     # ── Schema Initialisation ─────────────────────────────────────────────────
-    def init_schema(self, schema_path: str = "schema.sql") -> None:
+    def init_schema(self, schema_path: str | Path = "schema.sql") -> None:
         """Execute schema.sql to create tables, indexes, and functions."""
-        with open(schema_path, "r", encoding="utf-8") as fh:
+        schema_file = Path(schema_path)
+        if not schema_file.is_absolute():
+            schema_file = BASE_DIR / schema_file
+        with schema_file.open("r", encoding="utf-8") as fh:
             sql = fh.read()
         with self.cursor() as cur:
             cur.execute(sql)
-        logger.info("Database schema initialised from %s.", schema_path)
+        logger.info("Database schema initialised from %s.", schema_file)
 
     # ── Incremental Deduplication ─────────────────────────────────────────────
     def get_existing_keys(self) -> set[tuple[str, int]]:
@@ -281,3 +285,4 @@ class DBLoader:
                 laws_failed, duration_seconds, status, error_message,
             ))
         logger.info("Scrape run logged: %s → %s", dag_run_id, status)
+
