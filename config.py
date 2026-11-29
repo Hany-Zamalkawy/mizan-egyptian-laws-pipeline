@@ -7,6 +7,7 @@ All environment-specific values are read from environment variables or a
 
 import os
 from pathlib import Path
+from urllib.parse import quote
 from dotenv import load_dotenv
 
 # ─── Load .env file (if present) ───────────────────────────────────────────────
@@ -40,14 +41,14 @@ class DBConfig:
     def dsn(cls) -> str:
         """Return a libpq-style DSN connection string."""
         return (
-            f"postgresql://{cls.USER}:{cls.PASSWORD}"
-            f"@{cls.HOST}:{cls.PORT}/{cls.NAME}"
+            f"postgresql://{quote(cls.USER, safe='')}:{quote(cls.PASSWORD, safe='')}"
+            f"@{cls.HOST}:{cls.PORT}/{quote(cls.NAME, safe='')}"
         )
 
 
 # ─── Scraper Settings ───────────────────────────────────────────────────────────
 class ScraperConfig:
-    # Base URL for Egypt's Official Gazette (Al-Jarida Al-Rasmiyya)
+    # Configured law-index provider. Verify legal text against the Gazette.
     BASE_URL: str = "https://www.lawerp.com"
     LAWS_LIST_URL: str = f"{BASE_URL}/laws"
 
@@ -100,3 +101,4 @@ class LogConfig:
         "%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s"
     )
     DATE_FORMAT: str = "%Y-%m-%d %H:%M:%S"
+
