@@ -30,7 +30,7 @@ def run_pipeline(
     max_pages: int = 1,
     skip_upload: bool = False,
     credentials_path: str = "credentials.json",
-):
+) -> int:
     start_time = time.perf_counter()
     alerter = AlertManager()
 
@@ -48,7 +48,7 @@ def run_pipeline(
     except Exception as e:
         logger.critical("Scraping execution failed: %s", e, exc_info=True)
         alerter.notify_failure(str(e), stage="Web Scraping & Parsing")
-        return
+        return 1
 
     # ── Phase 2: Data Quality Verification ─────────────────────────────────────
     logger.info("[Step 2/3] Performing Data Quality Validations...")
@@ -153,19 +153,31 @@ def run_pipeline(
         runtime_sec=duration,
         rejected_count=len(records) - len(passed_records),
     )
+    return 0
+
+
+def positive_int(value: str) -> int:
+    """Parse a positive integer for CLI options that represent counts."""
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("must be greater than zero")
+    return parsed
 
 
 def main():
     parser = argparse.ArgumentParser(description="Egyptian Legal Pipeline CLI")
     parser.add_argument(
         "--limit",
-        type=int,
+        type=positive_int,
         default=5,
         help="Number of records to scrape per legal category (default: 5).",
     )
     parser.add_argument(
         "--pages",
-        type=int,
+        type=positive_int,
         default=1,
         help="Number of listing pages to scan per category (default: 1).",
     )
@@ -182,12 +194,13 @@ def main():
     )
     args = parser.parse_args()
 
-    run_pipeline(
+    exit_code = run_pipeline(
         limit_per_category=args.limit,
         max_pages=args.pages,
         skip_upload=args.skip_upload,
         credentials_path=args.credentials,
     )
+    raise SystemExit(exit_code)
 
 
 if __name__ == "__main__":
