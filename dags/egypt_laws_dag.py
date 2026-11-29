@@ -13,7 +13,7 @@ Tasks overview
 ──────────────
   check_new_laws           : Query PostgreSQL for already-ingested (law_number, year)
                              pairs and push them as XCom so downstream tasks skip them.
-  scrape_and_extract       : Run the scraper; push newly scraped Law dicts via XCom.
+  scrape_and_extract       : Run the scraper and write new laws to the shared JSONL file.
   upload_raw_to_gcs        : Upload raw JSON + cached PDFs to the Bronze GCS bucket.
   transform_and_load_postgres : Upsert laws & articles into the Silver PostgreSQL layer.
   log_run_stats            : Write pipeline run metrics to the scrape_log table.
@@ -34,13 +34,11 @@ import json
 import logging
 import os
 import time
-import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from airflow.utils.dates import days_ago
 
 # ─── Import pipeline modules ──────────────────────────────────────────────────
 # These modules must be on PYTHONPATH on the Airflow worker.
@@ -194,7 +192,7 @@ def transform_and_load_postgres(**context) -> None:
 
     if not output_path.exists():
         logger.warning("[transform_and_load_postgres] JSONL not found. Skipping.")
-        ti.xcom_push(key="db_stats", value={"inserted": 0, "articles_total": 0, "failed": 0})
+        ti.xcom_push(key="db_stats", value={"loaded": 0, "articles_total": 0, "failed": 0})
         return
 
     laws: list[dict] = []
@@ -229,16 +227,38 @@ def log_run_stats(**context) -> None:
     checked     = ti.xcom_pull(task_ids="check_new_laws",         key="existing_keys")
     checked_cnt = len(checked) if checked else 0
 
+    expected_task_ids = (
+        "check_new_laws",
+        "scrape_and_extract",
+        "upload_raw_to_gcs",
+        "transform_and_load_postgres",
+    )
+    task_states = {
+        task_instance.task_id: task_instance.state
+        for task_instance in context["dag_run"].get_task_instances()
+    }
+    unsuccessful_tasks = [
+        task_id for task_id in expected_task_ids
+        if task_states.get(task_id) != "success"
+    ]
+    run_status = "failed" if unsuccessful_tasks else "success"
+    error_message = (
+        "Tasks did not succeed: " + ", ".join(unsuccessful_tasks)
+        if unsuccessful_tasks
+        else None
+    )
+
     with DBLoader() as db:
         db.log_run(
             dag_run_id       = dag_run_id,
             laws_checked     = checked_cnt + laws_count,
-            laws_new         = db_stats.get("inserted", laws_count),
+            laws_new         = db_stats.get("loaded", 0 if unsuccessful_tasks else laws_count),
             laws_failed      = db_stats.get("failed", 0),
             duration_seconds = duration,
-            status           = "success",
+            status           = run_status,
+            error_message    = error_message,
         )
-    logger.info("[log_run_stats] Run %s logged successfully.", dag_run_id)
+    logger.info("[log_run_stats] Run %s logged with status %s.", dag_run_id, run_status)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -275,38 +295,34 @@ with DAG(
     t1_check = PythonOperator(
         task_id         = "check_new_laws",
         python_callable = check_new_laws,
-        provide_context = True,
         doc_md          = "Query PostgreSQL for already-ingested law keys.",
     )
 
     t2_scrape = PythonOperator(
         task_id         = "scrape_and_extract",
         python_callable = scrape_and_extract,
-        provide_context = True,
         doc_md          = "Run web scraper for new Egyptian Laws.",
     )
 
     t3_gcs = PythonOperator(
         task_id         = "upload_raw_to_gcs",
         python_callable = upload_raw_to_gcs,
-        provide_context = True,
         doc_md          = "Upload raw JSON + PDFs to GCS Bronze layer.",
     )
 
     t4_pg = PythonOperator(
         task_id         = "transform_and_load_postgres",
         python_callable = transform_and_load_postgres,
-        provide_context = True,
         doc_md          = "Upsert laws & articles into PostgreSQL Silver layer.",
     )
 
     t5_log = PythonOperator(
         task_id         = "log_run_stats",
         python_callable = log_run_stats,
-        provide_context = True,
         doc_md          = "Write pipeline run metrics to scrape_log table.",
         trigger_rule    = "all_done",   # log even if upstream tasks failed
     )
 
     # ── Dependency Chain ──────────────────────────────────────────────────────
     t1_check >> t2_scrape >> t3_gcs >> t4_pg >> t5_log
+
