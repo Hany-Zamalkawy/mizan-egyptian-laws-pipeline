@@ -74,8 +74,6 @@ def normalize_arabic_text(text: str, remove_diacritics: bool = True) -> str:
       - Strips Tashkeel (harakat: fathah, dammah, kasrah, sukun, shaddah, tanween).
       - Removes Tatweel / Kashida (ـ).
       - Unifies Alef variants (أ, إ, آ, ٱ -> ا).
-      - Normalizes Yeh / Alef Maksura (ى -> ي when requested or appropriate).
-      - Normalizes Teh Marbuta (ة -> ه) for flexible keyword matching.
     """
     if not text:
         return ""
@@ -134,25 +132,28 @@ class PDFExtractor:
         try:
             import pytesseract
             from PIL import Image
+            import fitz
 
-            # Try pypdfium2 or pdf2image for rendering
             ocr_pages = []
-            try:
-                import pypdfium2 as pdfium
-                doc = pdfium.PdfDocument(str(pdf_path))
-                # Process first 5 pages for efficiency in batch runs
-                for i in range(min(len(doc), 5)):
-                    page = doc[i]
-                    image = page.render(scale=2.0).to_pil()
-                    txt = pytesseract.image_to_string(image, lang="ara+ara_old")
-                    if txt:
-                        ocr_pages.append(txt)
-            except Exception:
-                pass
+            with fitz.open(pdf_path) as document:
+                # Process the first five pages to keep batch OCR bounded.
+                for page in document[:5]:
+                    pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                    image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+                    recognized_text = pytesseract.image_to_string(
+                        image,
+                        lang=os.getenv("OCR_LANGUAGE", "ara"),
+                    )
+                    if recognized_text:
+                        ocr_pages.append(recognized_text)
 
             if ocr_pages:
                 full_ocr_text = "\n".join(ocr_pages).strip()
-                logger.info("OCR successful on %s: %d characters recognized.", pdf_path.name, len(full_ocr_text))
+                logger.info(
+                    "OCR successful on %s: %d characters recognized.",
+                    pdf_path.name,
+                    len(full_ocr_text),
+                )
                 return full_ocr_text, True
         except Exception as ocr_err:
             logger.warning("OCR fallback not available or failed on %s: %s", pdf_path.name, ocr_err)
@@ -239,8 +240,8 @@ class ArticleParser:
         split_points = sorted(set(split_points), key=lambda x: x[0])
 
         if not split_points:
-            # Fallback: Treat body as article 1
-            return [Article(article_number="1", content=clean_text)]
+            logger.warning("No article boundaries found in document text.")
+            return []
 
         articles: List[Article] = []
         for i, (pos, art_num) in enumerate(split_points):
@@ -555,3 +556,4 @@ def run_local_scraping(limit_per_category: int = 5, max_pages: int = 1) -> Tuple
 
     saved_files = save_processed_datasets(records)
     return records, saved_files
+
