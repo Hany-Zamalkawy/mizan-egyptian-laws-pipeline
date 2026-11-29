@@ -1,6 +1,6 @@
 {
   "catalog_version": "1.0",
-  "updated_on": "2026-11-24",
+  "updated_on": "2026-11-29",
   "purpose": "Prioritized discovery catalog for laws likely to answer common everyday questions in Egypt. This is a product triage order, not a measured search-volume ranking and not a complete inventory of Egyptian legislation.",
   "priority_method": "Heuristic order based on frequency and impact of ordinary life events: family, housing, work, money and consumer issues, interactions with police/courts, vehicles, identity, children, and digital life. Reorder when product analytics or user research becomes available.",
   "fields_note": "metadata_verified means the law identity and source page were checked; it does not mean the consolidated current text or every amendment has been ingested. Do not answer from catalog metadata alone.",
@@ -406,13 +406,22 @@
       "common_user_questions": [
         "سن الطفل والمسؤولية",
         "النفقة والحضانة",
-        "حماية الطفل والتبليغ"
+        "حماية الطفل والتبليغ",
+        "حقوق العاملة عند كفالة أو حضانة طفل صغير",
+        "متى يعاقب إهمال مراقبة الطفل؟",
+        "مسؤولية من يتولى رعاية الطفل إذا أهمل واجباته"
       ],
       "source_url": "https://manshurat.org/node/37",
       "amendment_reference": "https://manshurat.org/sites/default/files/alamiria_2023_186.pdf",
       "source_authority": "secondary_repository_with_official_amendment_copy",
-      "consolidation_status": "amended_including_law_186_2023_and_other_related_laws",
-      "data_status": "selected_articles_added_to_citizen_seed"
+      "consolidation_status": "law_186_2023_checked_for_articles_72_bis_113_114; article_49_repealed_by_law_12_2025; verify_current_executive_regulations_and_other_amendments",
+      "data_status": "article_96_existing_plus_articles_72_bis_113_114_added; law_186_2023_amendment_relationship_and_law_12_2025_repeal_of_article_49_recorded",
+      "article_coverage": [
+        "72 مكررًا",
+        "96",
+        "113",
+        "114"
+      ]
     },
     {
       "priority_rank": 17,
@@ -424,12 +433,22 @@
       "common_user_questions": [
         "محكمة الأسرة المختصة",
         "مكتب تسوية المنازعات الأسرية",
-        "إجراءات دعاوى الأسرة"
+        "إجراءات دعاوى الأسرة",
+        "هل يلزم المرور بمكتب التسوية قبل دعوى الأسرة؟",
+        "كيف تراعي المحكمة مصلحة الطفل؟",
+        "متى يحضر الخبير الاجتماعي أو النفسي؟"
       ],
       "source_url": "https://manshurat.org/node/7336",
       "source_authority": "secondary_legal_repository",
-      "consolidation_status": "amended_by_law_215_2017_check_current_court_rules",
-      "data_status": "selected_article_added_to_citizen_seed"
+      "consolidation_status": "official_2004_gazette_text_checked; article_11_cross_checked_with_law_215_2017_consolidated_text; check_current_court_rules",
+      "data_status": "articles_7_8_existing_plus_articles_9_10_11_added; law_215_2017_amendment_note_on_article_11",
+      "article_coverage": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ]
     },
     {
       "priority_rank": 18,
@@ -441,12 +460,20 @@
       "common_user_questions": [
         "بطاقة الرقم القومي",
         "تصحيح بيانات الميلاد أو الزواج أو الطلاق",
-        "استخراج قيد رسمي"
+        "استخراج قيد رسمي",
+        "تصحيح أو تغيير قيد الميلاد أو الوفاة أو الأسرة",
+        "تسجيل واقعة ميلاد أو وفاة بعد مرور أكثر من سنة",
+        "متى يجب استخراج بطاقة الرقم القومي؟"
       ],
       "source_url": "https://manshurat.org/node/31633",
       "source_authority": "secondary_legal_repository",
-      "consolidation_status": "amended_check_law_8_2018_and_current_ministry_procedures",
-      "data_status": "selected_article_added_to_citizen_seed"
+      "consolidation_status": "articles_46_47_secondary_text_cross_checked_with_original_gazette; article_48_age_16_from_law_165_2022_amendment_reference; check_latest_procedures",
+      "data_status": "article_47_existing_plus_articles_46_48_and_law_165_2022_amendment_relationship_added",
+      "article_coverage": [
+        "46",
+        "47",
+        "48"
+      ]
     },
     {
       "priority_rank": 19,
@@ -458,12 +485,20 @@
       "common_user_questions": [
         "ترخيص البناء",
         "مخالفات البناء والتصالح",
-        "اتحاد الشاغلين"
+        "اتحاد الشاغلين",
+        "ما خطوات طلب ترخيص بناء؟",
+        "من يقدم شهادة صلاحية الأعمال؟",
+        "ما مسؤولية المهندس عن مستندات الترخيص؟"
       ],
       "source_url": "https://manshurat.org/node/28798",
       "source_authority": "secondary_legal_repository",
-      "consolidation_status": "amended_check_law_187_2023_and_executive_regulations",
-      "data_status": "selected_article_added_to_citizen_seed"
+      "consolidation_status": "article_39_41_secondary_consolidated_text_checked; article_40_41_require_local_rules_and_current_executive_regulation_review",
+      "data_status": "article_39_existing_plus_articles_40_41_added",
+      "article_coverage": [
+        "39",
+        "40",
+        "41"
+      ]
     },
     {
       "priority_rank": 20,
@@ -476,12 +511,24 @@
         "الابتزاز الإلكتروني",
         "اختراق الحسابات",
         "نشر صور أو بيانات خاصة",
-        "البلاغ عن جريمة إلكترونية"
+        "البلاغ عن جريمة إلكترونية",
+        "الدخول إلى حساب أو موقع دون إذن",
+        "تجاوز صلاحيات الدخول إلى نظام",
+        "اعتراض البيانات أو اختراق الحساب",
+        "الاحتيال ببيانات بطاقة دفع إلكتروني"
       ],
       "source_url": "https://manshurat.org/node/31487",
       "source_authority": "secondary_legal_repository",
-      "consolidation_status": "read_with_executive_regulations_and_related_penal_laws",
-      "data_status": "selected_article_added_to_citizen_seed"
+      "consolidation_status": "official_gazette_text_2018_checked; read_with_executive_regulations_penal_code_and_case_facts",
+      "data_status": "article_25_existing_plus_articles_14_15_16_18_23_added_from_official_gazette_copy",
+      "article_coverage": [
+        "14",
+        "15",
+        "16",
+        "18",
+        "23",
+        "25"
+      ]
     },
     {
       "priority_rank": 21,
@@ -493,12 +540,29 @@
       "common_user_questions": [
         "جمع البيانات الشخصية",
         "مشاركة البيانات",
-        "حقوق الشخص تجاه جهة تحتفظ ببياناته"
+        "حقوق الشخص تجاه جهة تحتفظ ببياناته",
+        "ما حقوقي عند جمع بياناتي أو نشرها؟",
+        "كيف أطلب تصحيح بياناتي أو محوها؟",
+        "ما العمل عند تسريب بيانات شخصية؟",
+        "هل يجوز إرسال رسائل تسويقية دون موافقتي؟",
+        "هل يمكن نقل بيانات العملاء إلى خوادم خارج مصر؟",
+        "كيف أقدم شكوى لمركز حماية البيانات؟"
       ],
-      "source_url": "https://manshurat.org/search?keys=حماية%20البيانات%20الشخصية%20151%202020",
-      "source_authority": "secondary_repository_search_entry",
-      "consolidation_status": "check_executive_regulations_and_commencement_status",
-      "data_status": "selected_articles_added_to_citizen_seed"
+      "source_url": "https://escc.gov.eg/assets/docs/law-151-2020.pdf",
+      "source_authority": "official_gazette_copy_hosted_by_government; executive_regulation_copy_secondary_host_plus_official_ministry_statement",
+      "consolidation_status": "official_gazette_law_checked; executive_regulation_816_2025_published_2025_11_01; one_year_transition_reported_through_2026_11_01; verify_no_later_extension",
+      "data_status": "article_2_existing_updated_plus_articles_3_6_7_12_14_17_32_33_and_executive_regulation_816_2025_added",
+      "article_coverage": [
+        "2",
+        "3",
+        "6",
+        "7",
+        "12",
+        "14",
+        "17",
+        "32",
+        "33"
+      ]
     },
     {
       "priority_rank": 22,
@@ -509,13 +573,23 @@
       "title": "قانون تنظيم الشهر العقاري",
       "common_user_questions": [
         "تسجيل شقة أو عقار",
-        "صحة ونفاذ العقد",
-        "تسجيل الملكية"
+        "مستندات تسجيل الملكية",
+        "تسجيل الملكية بالحيازة أو بسند عرفي",
+        "شهر حق الإرث",
+        "الاعتراض على رفض طلب الشهر"
       ],
-      "source_url": "https://manshurat.org/search?keys=قانون%20تنظيم%20الشهر%20العقاري%20114%201946",
-      "source_authority": "secondary_repository_search_entry",
-      "consolidation_status": "check_amendments_and_law_9_2022_and_current_registration_procedures",
-      "data_status": "source_discovery_pending"
+      "source_url": "https://gate.ahram.org.eg/media/News/2022/3/9/2022-637824260974323933-432.pdf",
+      "source_authority": "official_gazette_copy_hosted_by_press",
+      "consolidation_status": "law_9_2022_amendment_checked_in_official_gazette_copy; verify_executive_regulation_and_current_office_procedures",
+      "data_status": "selected_articles_10bis_21_22_23bis_48_49_added_from_law_9_2022_gazette_copy",
+      "official_gazette_issue": "الجريدة الرسمية العدد 9 مكرر (أ) بتاريخ 6 مارس 2022، القانون 9 لسنة 2022",
+      "article_coverage": [
+        "10 مكرر",
+        "21",
+        "22",
+        "23 مكرر",
+        "48–49"
+      ]
     },
     {
       "priority_rank": 23,
@@ -529,10 +603,18 @@
         "الجزاءات والتحقيق الإداري",
         "النقل والترقية وإنهاء الخدمة"
       ],
-      "source_url": "https://manshurat.org/node/13128",
-      "source_authority": "secondary_legal_repository",
-      "consolidation_status": "check_amendments_executive_regulations_and_scope_exclusions",
-      "data_status": "metadata_verified_text_not_ingested"
+      "source_url": "https://www.esa.gov.eg/files/laws/10.pdf",
+      "source_authority": "official_gazette_copy_hosted_by_government",
+      "consolidation_status": "original_law_official_gazette_copy_checked; law_status_amended; verify_amendments_executive_regulation_and_judgments_for_case_specific_advice",
+      "data_status": "selected_articles_48_49_50_51_52_53_added_from_official_gazette_copy",
+      "article_coverage": [
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "53"
+      ]
     },
     {
       "priority_rank": 24,
@@ -546,10 +628,14 @@
         "ضريبة المرتبات",
         "الخصم والإعفاءات"
       ],
-      "source_url": "https://eta.gov.eg/ar/content/qwanyn-aldrybt-ly-aldkhl",
-      "source_authority": "secondary_legal_repository",
-      "consolidation_status": "check_law_151_2026_and_official_correction_plus_all_prior_amendments",
-      "data_status": "amendment_relationship_added_for_law_151_2026_and_official_correction"
+      "source_url": "https://www.eta.gov.eg/sites/default/files/2024-03/law_no.91-2005.pdf",
+      "source_authority": "official_egyptian_tax_authority_law_index_and_gazette_copies",
+      "consolidation_status": "law_151_2026_and_official_corrigendum_2026_08_08_verified; consolidate_amendment_text_with_corrigendum_before_article_level_answers",
+      "data_status": "amendment_relationship_for_law_151_2026_and_official_corrigendum_added; article_level_current_text_pending_reconciliation",
+      "related_amendment_urls": [
+        "https://www.eta.gov.eg/sites/default/files/2026-08/law.no_.151.of_.2026.pdf",
+        "https://eta.gov.eg/sites/default/files/2026-08/law.no_.149.150.151.of_.2026.retractation.pdf"
+      ]
     },
     {
       "priority_rank": 25,
@@ -559,14 +645,22 @@
       "year": 2008,
       "title": "قانون الضريبة على العقارات المبنية",
       "common_user_questions": [
-        "الضريبة العقارية",
-        "الإعفاءات",
-        "تقديم الطعن أو الإقرار"
+        "ما حد إعفاء المسكن الرئيسي من الضريبة العقارية؟",
+        "متى أقدم إقرار العقار؟",
+        "هل أستطيع تقديم إقرار واحد لعدة عقارات؟",
+        "كيف أطعن على تقدير القيمة الإيجارية؟",
+        "ما خصم الإقرار المقدم في موعده؟"
       ],
-      "source_url": "https://manshurat.org/search?keys=قانون%20الضريبة%20على%20العقارات%20المبنية%20196%202008",
-      "source_authority": "secondary_repository_search_entry",
-      "consolidation_status": "check_amendments_and_current_tax_authority_guidance",
-      "data_status": "source_discovery_pending"
+      "source_url": "https://www.alamiria.com/Sec/TashTxt?id=IC9djkqa+a4%3D",
+      "source_authority": "official_amiri_press_legislation_portal; amendment_law_3_2026",
+      "consolidation_status": "law_3_2026_official_amiri_press_text_checked; legacy_rta_general_faq_has_stale_threshold; verify_current_circulars_and_implementation_decisions",
+      "data_status": "selected_articles_14_14bis_16_18d_and_law_3_2026_relationship_added",
+      "article_coverage": [
+        "14",
+        "14 مكرر",
+        "16",
+        "18/أولًا/د"
+      ]
     },
     {
       "priority_rank": 26,
@@ -593,14 +687,21 @@
       "year": 2018,
       "title": "قانون نظام التأمين الصحي الشامل",
       "common_user_questions": [
-        "الانتفاع بالتأمين الصحي الشامل",
-        "الاشتراكات والإعفاءات",
-        "تقديم شكوى عن الخدمة"
+        "هل أستطيع الانتفاع بالتأمين الصحي الشامل في محافظتي؟",
+        "من يشمله النظام ومن وحدة التغطية؟",
+        "هل يشترط سداد الاشتراكات للحصول على الخدمة؟",
+        "ماذا لو جهة العمل لم تورّد الاشتراكات؟",
+        "ما الذي غيّره القانون 155 لسنة 2026؟"
       ],
-      "source_url": "https://ns1.manshurat.org/node/63712",
-      "source_authority": "secondary_legal_repository",
-      "consolidation_status": "check_phased_rollout_executive_regulations_and_governorate",
-      "data_status": "metadata_verified_text_not_ingested"
+      "source_url": "https://uhia.gov.eg/wp-content/uploads/2024/02/%D9%82%D8%A7%D9%86%D9%88%D9%862-%D9%84%D8%B3%D9%86%D8%A9-2018.pdf",
+      "source_authority": "official_gazette_copy_hosted_by_uhia; latest_amendment_gazette_copy_hosted_by_idsc",
+      "consolidation_status": "law_155_2026_amendment_checked_articles_40_42; selected_articles_1_2_48_cross_checked_against_uhia_faq; verify_governorate_phase_and_current_implementation_decisions",
+      "data_status": "selected_articles_issuance_1_article_2_article_48_and_law_155_2026_relationship_added",
+      "article_coverage": [
+        "مادة الإصدار الأولى",
+        "2",
+        "48"
+      ]
     },
     {
       "priority_rank": 28,
@@ -610,14 +711,20 @@
       "year": 2004,
       "title": "تنظيم التوقيع الإلكتروني وإنشاء هيئة تنمية صناعة تكنولوجيا المعلومات",
       "common_user_questions": [
-        "حجية التوقيع الإلكتروني",
-        "العقد الإلكتروني",
-        "المحررات الرقمية"
+        "هل للتوقيع الإلكتروني حجية قانونية؟",
+        "متى تكون للمحرر الإلكتروني حجية الإثبات؟",
+        "ما الشروط الأساسية لصحة التوقيع الإلكتروني؟",
+        "كيف أتحقق من الجهة المرخصة لإصدار التوقيع؟"
       ],
-      "source_url": "https://manshurat.org/search?keys=قانون%20التوقيع%20الإلكتروني%2015%202004",
-      "source_authority": "secondary_repository_search_entry",
-      "consolidation_status": "check_executive_regulations_and_amendments",
-      "data_status": "source_discovery_pending"
+      "source_url": "https://www.itida.gov.eg/English/Documents/2.pdf",
+      "source_authority": "official_gazette_copy_hosted_by_itida; official_regulator_guidance; executive_regulation_467_2024_copy_hosted_externally",
+      "consolidation_status": "law_15_2004_official_gazette_copy_checked; executive_regulation_amended_by_decision_467_2024; check_current_itida_license_list_and_technical_rules",
+      "data_status": "selected_articles_14_15_18_and_executive_regulation_467_2024_relationship_added",
+      "article_coverage": [
+        "14",
+        "15",
+        "18"
+      ]
     },
     {
       "priority_rank": 29,
@@ -627,14 +734,22 @@
       "year": 2005,
       "title": "قانون حماية المنافسة ومنع الممارسات الاحتكارية",
       "common_user_questions": [
-        "الاحتكار ورفع الأسعار",
-        "الممارسات التجارية المقيدة للمنافسة",
-        "بلاغ لجهاز حماية المنافسة"
+        "كيف أبلغ جهاز حماية المنافسة عن مخالفة؟",
+        "ما البيانات التي يجب أن يتضمنها البلاغ؟",
+        "ما أمثلة الاتفاقات المحظورة بين المنافسين؟",
+        "هل يجب إخطار الجهاز عن اندماج أو استحواذ قبل تنفيذه؟"
       ],
-      "source_url": "https://manshurat.org/search?keys=قانون%20حماية%20المنافسة%203%202005",
-      "source_authority": "secondary_repository_search_entry",
-      "consolidation_status": "check_amendments_and_executive_regulations",
-      "data_status": "source_discovery_pending"
+      "source_url": "https://eca.org.eg/getattachment/ff331345-8276-43ec-9096-3fb3dfd281e7/%D9%86%D8%B5-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D9%81%D8%B3%D8%A9.pdf",
+      "source_authority": "official_egyptian_competition_authority_consolidated_law_and_executive_regulation",
+      "consolidation_status": "law_175_2022_merger_control_amendment_and_executive_regulation_1120_2024_checked; current_economic_concentration_rules_apply_since_2024_06",
+      "data_status": "selected_articles_6_19_19bis_a_19bis_b_and_executive_regulation_31_32_plus_law_175_relationship_added",
+      "article_coverage": [
+        "6",
+        "19",
+        "19 مكرر (أ)",
+        "19 مكرر (ب)",
+        "لائحة 1316: 31–32"
+      ]
     },
     {
       "priority_rank": 30,
@@ -688,5 +803,6 @@
       "data_status": "source_checked_relations_page_text_not_ingested"
     }
   ],
-  "known_gap": "أضيفت مواد الفئات غير المنتظمة والعاملين لحساب أنفسهم وتعديل دخل الاشتراك وخدمات التسجيل الرسمية. التالي مراجعة النسخ المدمجة والتعديلات واللائحة التنفيذية، ثم إضافة خطوات طلب المستحقين وأصحاب الأعمال الناقصة من بوابة الهيئة."
+  "known_gap": "توسيع قانون حماية البيانات بمواد مسؤول حماية البيانات والتسويق والنقل عبر الحدود وحقوق أصحاب البيانات، ومتابعة أي قرارات تنفيذية أو تمديد للمهل من مركز حماية البيانات. الأولوية التالية: قانون الشهر العقاري 114/1946 ومصادره الحكومية الحالية."
 }
+
