@@ -5,6 +5,7 @@ Supports Telegram and Slack webhooks with graceful fallbacks and silent no-op wh
 
 import logging
 import os
+from html import escape
 from typing import Optional
 import requests
 
@@ -47,7 +48,7 @@ class AlertManager:
             else:
                 logger.warning("Telegram alert failed (%d): %s", resp.status_code, resp.text)
                 return False
-        except Exception as e:
+        except requests.RequestException as e:
             logger.warning("Telegram notification exception: %s", e)
             return False
 
@@ -57,32 +58,53 @@ class AlertManager:
         try:
             resp = requests.post(self.slack_webhook_url, json={"text": message}, timeout=10)
             return resp.status_code == 200
-        except Exception as e:
+        except requests.RequestException as e:
             logger.warning("Slack notification exception: %s", e)
             return False
 
-    def notify_success(self, processed_count: int, synced_count: int, runtime_sec: float) -> None:
-        msg = (
+    def notify_success(
+        self,
+        processed_count: int,
+        synced_count: int,
+        runtime_sec: float,
+        rejected_count: int = 0,
+    ) -> None:
+        telegram_message = (
             f"✅ <b>Egyptian Legal Pipeline Success</b>\n"
             f"• <b>Laws Processed:</b> {processed_count}\n"
+            f"• <b>Records Rejected:</b> {rejected_count}\n"
             f"• <b>Files Synced to Drive:</b> {synced_count}\n"
-            f"• <b>Execution Time:</b> {runtime_sec:.1f}s\n"
-            f"• <b>Status:</b> All data quality assertions passed."
+            f"• <b>Execution Time:</b> {runtime_sec:.1f}s"
         )
-        logger.info(msg.replace("<b>", "").replace("</b>", ""))
-        self.send_telegram(msg)
-        self.send_slack(msg)
+        slack_message = (
+            "Egyptian Legal Pipeline — completed\n"
+            f"Laws processed: {processed_count}\n"
+            f"Records rejected: {rejected_count}\n"
+            f"Files synced to Drive: {synced_count}\n"
+            f"Execution time: {runtime_sec:.1f}s"
+        )
+        logger.info("Pipeline completed: %s", slack_message.replace("\n", " | "))
+        self.send_telegram(telegram_message)
+        self.send_slack(slack_message)
 
     def notify_failure(self, error_message: str, stage: str = "Pipeline Execution") -> None:
-        msg = (
+        safe_stage = escape(stage)
+        safe_error = escape(error_message)
+        telegram_message = (
             f"🚨 <b>Egyptian Legal Pipeline Alert — Failure</b>\n"
-            f"• <b>Stage:</b> {stage}\n"
-            f"• <b>Error:</b> <code>{error_message}</code>\n"
+            f"• <b>Stage:</b> {safe_stage}\n"
+            f"• <b>Error:</b> <code>{safe_error}</code>\n"
             f"• <b>Action:</b> Review logs immediately."
         )
-        logger.error(msg.replace("<b>", "").replace("</b>", "").replace("<code>", "").replace("</code>", ""))
-        self.send_telegram(msg)
-        self.send_slack(msg)
+        slack_message = (
+            "Egyptian Legal Pipeline — failed\n"
+            f"Stage: {stage}\n"
+            f"Error: {error_message}\n"
+            "Action: Review logs."
+        )
+        logger.error("Pipeline failed at %s: %s", stage, error_message)
+        self.send_telegram(telegram_message)
+        self.send_slack(slack_message)
 
 
 # Module-level helper
@@ -92,3 +114,4 @@ _global_alerter = AlertManager()
 def send_alert(message: str):
     _global_alerter.send_telegram(message)
     _global_alerter.send_slack(message)
+
