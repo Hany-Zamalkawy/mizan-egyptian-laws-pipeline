@@ -567,10 +567,26 @@ def run_scraper(
 if __name__ == "__main__":
     import argparse
 
+    def parse_years(value: str) -> list[int]:
+        """Parse a comma-separated list of positive years for the CLI."""
+        try:
+            parts = [part.strip() for part in value.split(",")]
+            if not parts or any(not part for part in parts):
+                raise ValueError
+            years = [int(part) for part in parts]
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(
+                "enter comma-separated positive years, for example 2020,2021"
+            ) from exc
+
+        if any(year < 1 for year in years):
+            raise argparse.ArgumentTypeError("years must be greater than zero")
+        return list(dict.fromkeys(years))
+
     ap = argparse.ArgumentParser(description="Egyptian Laws Scraper")
     ap.add_argument(
         "--years",
-        type=str,
+        type=parse_years,
         default=None,
         help="Comma-separated years, e.g. 2020,2021,2022. Omit for all years.",
     )
@@ -582,10 +598,5 @@ if __name__ == "__main__":
     )
     args = ap.parse_args()
 
-    year_list = (
-        [int(y.strip()) for y in args.years.split(",")]
-        if args.years
-        else None
-    )
-    run_scraper(years=year_list, output_path=args.output)
+    run_scraper(years=args.years, output_path=args.output)
 
