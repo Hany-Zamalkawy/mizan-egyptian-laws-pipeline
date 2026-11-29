@@ -1,12 +1,8 @@
-"""
-main.py — Production Orchestration Pipeline for Egyptian Laws & Decrees.
-Executes scraping, OCR, normalization, data quality validation, and Google Drive synchronization.
-"""
+"""Run the local Egyptian-law collection, validation, and Drive-sync workflow."""
 
 import argparse
 import logging
 import os
-import sys
 import time
 from pathlib import Path
 from dotenv import load_dotenv
@@ -35,11 +31,11 @@ def run_pipeline(
     skip_upload: bool = False,
     credentials_path: str = "credentials.json",
 ):
-    start_time = time.time()
+    start_time = time.perf_counter()
     alerter = AlertManager()
 
     logger.info("=====================================================================")
-    logger.info("  🚀 Starting Production Egyptian Legal Pipeline Execution")
+    logger.info("  Starting Egyptian legal data pipeline")
     logger.info("=====================================================================")
 
     # ── Phase 1: Scraping, OCR, Normalization, & Parsing ───────────────────────
@@ -71,6 +67,8 @@ def run_pipeline(
     # ── Phase 3: Google Drive Sync with Deduplication ──────────────────────────
     synced_files_count = 0
     cred_file = Path(credentials_path)
+    if not cred_file.is_absolute():
+        cred_file = BASE_DIR / cred_file
 
     if skip_upload:
         logger.info("[Step 3/3] Upload skipped via flag. All outputs preserved locally.")
@@ -114,7 +112,7 @@ def run_pipeline(
                 logger.error("Drive upload error: %s", drive_err, exc_info=True)
                 alerter.notify_failure(str(drive_err), stage="Google Drive Upload")
 
-    duration = time.time() - start_time
+    duration = time.perf_counter() - start_time
 
     # ── Phase 4: Automated Git Tracking ────────────────────────────────────────
     git_commit_hash = None
@@ -153,6 +151,7 @@ def run_pipeline(
         processed_count=len(passed_records),
         synced_count=synced_files_count,
         runtime_sec=duration,
+        rejected_count=len(records) - len(passed_records),
     )
 
 
@@ -193,3 +192,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
