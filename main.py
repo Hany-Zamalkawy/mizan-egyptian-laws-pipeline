@@ -66,6 +66,7 @@ def run_pipeline(
 
     # ── Phase 3: Google Drive Sync with Deduplication ──────────────────────────
     synced_files_count = 0
+    drive_sync_failed = False
     cred_file = Path(credentials_path)
     if not cred_file.is_absolute():
         cred_file = BASE_DIR / cred_file
@@ -88,29 +89,42 @@ def run_pipeline(
                 "Neither GDRIVE_RAW_FOLDER_ID nor GDRIVE_PROCESSED_FOLDER_ID is set in .env. Skipping Drive upload."
             )
         else:
+            drive_errors = []
             try:
                 uploader = GoogleDriveUploader(credentials_file=cred_file)
+            except Exception as drive_err:
+                drive_errors.append(f"Drive authentication: {drive_err}")
+                uploader = None
 
-                if raw_folder_id:
+            if uploader and raw_folder_id:
+                try:
                     synced_raw = uploader.upload_directory(
                         dir_path=RAW_DATA_DIR,
                         folder_id=raw_folder_id,
                         extensions=[".pdf", ".txt"],
                     )
                     synced_files_count += len(synced_raw)
+                except Exception as drive_err:
+                    drive_errors.append(f"Raw files: {drive_err}")
 
-                if processed_folder_id:
+            if uploader and processed_folder_id:
+                try:
                     synced_proc = uploader.upload_directory(
                         dir_path=PROCESSED_DATA_DIR,
                         folder_id=processed_folder_id,
                         extensions=[".json", ".xlsx", ".csv"],
                     )
                     synced_files_count += len(synced_proc)
+                except Exception as drive_err:
+                    drive_errors.append(f"Processed files: {drive_err}")
 
+            if drive_errors:
+                drive_sync_failed = True
+                error_message = "; ".join(drive_errors)
+                logger.error("Drive upload failed: %s", error_message)
+                alerter.notify_failure(error_message, stage="Google Drive Upload")
+            else:
                 logger.info("Drive sync finished: %d files verified/uploaded.", synced_files_count)
-            except Exception as drive_err:
-                logger.error("Drive upload error: %s", drive_err, exc_info=True)
-                alerter.notify_failure(str(drive_err), stage="Google Drive Upload")
 
     duration = time.perf_counter() - start_time
 
@@ -138,7 +152,7 @@ def run_pipeline(
     print(f" • Total Articles Parsed       : {total_articles}")
     print(f" • Scanned Documents (OCR)     : {ocr_count}")
     print(f" • Files Synced to Google Drive: {synced_files_count}")
-    print(f" • Automated Git Commit        : {git_commit_hash or 'Repository up to date'}")
+    print(f" • Automated Git Commit        : {git_commit_hash or 'Not created'}")
     print(f" • Total Execution Time        : {duration:.2f} seconds")
     print("-" * 80)
     print(" Local Outputs:")
@@ -146,14 +160,16 @@ def run_pipeline(
         print(f"   [{fmt.upper():5s}] {path}")
     print("=" * 80 + "\n")
 
-    # Send Notification Alert
-    alerter.notify_success(
-        processed_count=len(passed_records),
-        synced_count=synced_files_count,
-        runtime_sec=duration,
-        rejected_count=len(records) - len(passed_records),
-    )
-    return 0
+    if not drive_sync_failed:
+        alerter.notify_success(
+            processed_count=len(passed_records),
+            synced_count=synced_files_count,
+            runtime_sec=duration,
+            rejected_count=len(records) - len(passed_records),
+        )
+        return 0
+
+    return 1
 
 
 def positive_int(value: str) -> int:
