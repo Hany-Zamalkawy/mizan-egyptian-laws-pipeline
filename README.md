@@ -1,6 +1,6 @@
 # 🏛️ Egypt Legal Data Pipeline
 
-> **Production-ready end-to-end pipeline** for scraping, parsing, storing, and orchestrating all Egyptian Laws & Decrees into Google Cloud Platform.
+> Python data pipeline for collecting Egyptian legal source material, extracting article text, and loading records into cloud storage and PostgreSQL.
 
 ---
 
@@ -44,22 +44,25 @@
 └── output/                # JSONL output files (gitignored)
 ```
 
-## Citizen-facing legal data (curated seed)
+## Curated legal data
 
-`Datasets/egypt_citizen_law_seed.jsonl` is an import-ready JSON Lines seed for the citizen guidance/RAG use case. It contains selected source-linked articles and citizen pathways across traffic, work, tenancy, civil contracts, family support, consumer rights, social insurance, child protection, and personal-data protection. The current seed is a curated, prioritized collection, not an exhaustive collection of Egyptian legislation. It now includes concise, source-linked summaries of Articles 6 and 11 bis of Personal Status Law 25/1929 and Article 21 of Law 1/2000, covering harm-based separation, notice and remedies related to a subsequent marriage, and proof/documentation of divorce. It also covers Articles 2 of Law 25/1920 and 18 bis and 18 bis (second) of Law 25/1929 on divorce-related maintenance, mutaa, and child support. It now also includes selected Articles 1 through 7 of Rent Law 164/2025 and Articles 558, 563, 565 and 567 of the Civil Code on scope, locality classification, rent multipliers and annual increases, expiry, early-vacate grounds, lease duration, unfit property, and landlord maintenance. A dated Cabinet announcement about substitute-housing applications is stored separately from enacted law text and must be checked against the final published decision. The priority seed also now includes selected Penal Code Articles 306 bis (A) and (B), 336, and 341, with harassment provisions consolidated through Amendment Law 185/2023 and links to both amendment gazettes. Each record carries its source URL, source type, retrieval date, text status, and a note on limits/currentness. The service checklists are guidance grounded in official sources, not definitive legal opinions.
+The `Datasets/` directory contains a source-linked JSONL collection for citizen-facing legal search and retrieval. It is a selected, prioritized collection, not a complete set of Egyptian legislation. Coverage includes family matters, housing, employment, consumer rights, courts, traffic, social insurance, children, taxation, privacy, and digital transactions.
 
-`Datasets/legal_sources_catalog.json` records source provenance and authority tiers.
+Each article record identifies its law and article, source, retrieval date, text status, and currentness limits. The source catalog distinguishes official texts, government-hosted Gazette copies, secondary repositories, and administrative guidance. The priority catalog is a product heuristic; `metadata_verified_text_not_ingested` means a source was identified but article text has not been curated.
 
-Latest curation update (2026-11-22): the civil-procedure priority set now includes concise records for Articles 65, 67, 68, and 70 of Law 13/1968, alongside the existing Article 63 record. It also records the relationship to Amendment Law 157/2024, including its official Ministry of Finance legislation index, Gazette publication details, effective date (1 October 2024), scope across Articles 41, 42, 43, 47, 248 and 480, and transition rule for cases already filed. The amendment relationship is distinct from the underlying article text. The amendment changed monetary jurisdiction/appeal thresholds; these are not court fees. The records are paraphrases and must be checked against the Gazette and case-specific rules.
+### Curation rules
 
-Evidence Law priority set now includes Articles 10–13 on official documents and their copies, in addition to Articles 1, 14, and 15 already in the seed. The records link to the Ministry of Finance law index and cross-check the original statute text in WIPO Lex and a professional legal text repository. WIPO's record is for the 1968 original law, not a consolidated current edition; verify amendments and the Gazette before applying a rule.
- Traffic Law priority set now includes the 2024 amendment relationship and selected summaries for Articles 3 bis, 65, 65 bis 1, and 65 bis 2. The records cover definitions and the removal, notice, and retrieval process for neglected or abandoned vehicles. They distinguish the expired two-month transitional period from the 60-day retrieval period that runs from notice. The text links to the Supreme Court of Cassation legislation index and a Gazette copy; local storage locations and fees depend on implementing decisions.
+- Prefer the Official Gazette and government sources. Record when a Gazette copy is hosted elsewhere.
+- Write one concise record per legal article. Label paraphrases and quotations accurately.
+- Keep amendment relationships and service procedures separate from statutory article summaries.
+- Check amendments, implementing regulations, and current agency guidance before adding time-sensitive rules.
+- Record uncertainty or source gaps instead of presenting an unverified claim as current law.
 
-Prefer the Official Gazette and government portals for primary texts. Manshurat entries are marked as secondary repositories and should be checked against the Gazette and amendments before use. The seed deliberately does not treat low-quality OCR, unverified status labels, or scraped administrative decisions as citizen-ready law text. When adding records, keep one article per record, preserve the article number and publication citation, distinguish verbatim text from a paraphrase, and record amendment/currentness checks.
+The collection includes recent selections on real-estate registration, civil-service leave, universal health insurance, constructed-property tax, electronic signatures, and competition law. Some current service pages lag behind later statutory changes; the source catalog marks known cases so they are not mistaken for the latest law.
 
-`Datasets/citizen_law_priority_catalog.json` ranks 33 commonly useful laws across family, housing, work, consumer, criminal, court, traffic, insurance, identity, child, tax, and digital topics. The ordering is a product heuristic, not measured search volume. Each entry lists the kinds of questions it may support, a source link, and whether the text still needs amendment consolidation. `metadata_verified_text_not_ingested` means the law's identity/source page was checked but the text is not yet part of the article seed.
+`Datasets/citizen_law_priority_catalog.json` ranks 33 laws by expected everyday usefulness. The order is not based on measured search volume. Laws should be consolidated against their amendments before their summaries are used for case-specific guidance.
 
-The catalog is a prioritized start, not a complete inventory of every Egyptian law. Before expanding into lower-priority statutes, ingest and consolidate the full texts and amendments for these entries. Update this catalog whenever an amendment changes applicability. For example, as of the catalog date, Law 160 of 2026 postponed the effective date of the new Criminal Procedure Law 174 of 2025 to 1 October 2027, so Law 150 of 1950 remains the procedural baseline until then, subject to its own amendments. The amendment appears on the official [Amiri Press legislation portal](https://www.alamiria.com/Sec/TashTxt?id=Aalg37zxdcU%3D); the 2025 law text is available from the [Ministry of Justice Gazette copy](https://moj.gov.eg/backend/api/documents/download/20F3150C-29F1-487E-A0F0-FCCE10CB207B).
+The Airflow/GCP pipeline and the local Manshurat scraper are separate ingestion paths. The scraper’s selectors and provider coverage need validation when source sites change; the configured secondary sources are not substitutes for Gazette verification.
 
 ---
 
@@ -338,3 +341,25 @@ Expansion (2026-11-24, Social Insurance enrollment tranche): added Articles 2, 1
 
 
 Expansion (2026-11-24, Evidence Law tranche): added Articles 62-63 on written commencement of proof and exceptions allowing witness evidence, plus Articles 103-104 on judicial admissions and their indivisibility rule. Refreshed the priority entry to the Ministry of Finance law index and added its hosted text PDF for cross-checking; caveats retain the Official Gazette as the legal publication reference.
+
+
+
+The citizen-law seed includes selected Civil Service Law 81/2016 leave provisions from its Official Gazette text; check amendments, the executive regulation, and relevant judgments before applying them to a current case.
+
+
+
+The citizen-law seed includes selected Universal Health Insurance Law 2/2018 provisions and a relationship record for Law 155/2026. Current enrollment remains dependent on governorate rollout and official authority guidance.
+
+
+
+The citizen-law seed includes selected Constructed Real Estate Tax Law 196/2008 provisions as amended by Law 3/2026. Its older tax-authority explainer has a superseded principal-residence exemption threshold; the gazetted 2026 amendment is recorded as the current statutory source.
+
+
+
+The citizen-law seed includes selected Electronic Signature Law 15/2004 provisions and a relationship record for the 2024 amendment to its executive regulation; legal evidentiary weight depends on the prescribed technical conditions.
+
+
+
+The citizen-law seed includes selected Competition Law 3/2005 provisions, its 2022 merger-control amendment, and the 2024 executive-regulation update. Merger notification thresholds and filing requirements must be checked against current ECA rules.
+
+
