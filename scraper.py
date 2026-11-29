@@ -10,7 +10,7 @@ Architecture
 
 Sources supported
 ─────────────────
-  Primary  : https://www.lawerp.com  (HTML, Arabic)
+  Provider : https://www.lawerp.com  (HTML, Arabic; verify against the Gazette)
   Fallback : Playwright for JS-rendered pages (auto-detected)
 
 Usage
@@ -268,7 +268,7 @@ class ArticleParser:
 # ─── Law Index Scraper ──────────────────────────────────────────────────────────
 class LawIndexScraper:
     """
-    Paginates through lawerp.com's law listing pages and yields LawStub objects.
+  Paginates through the configured law-index provider and yields LawStub objects.
     Extend `_parse_index_page` to handle the site's actual HTML structure.
     """
 
@@ -588,3 +588,4 @@ if __name__ == "__main__":
         else None
     )
     run_scraper(years=year_list, output_path=args.output)
+
