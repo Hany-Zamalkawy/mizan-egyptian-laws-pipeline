@@ -252,8 +252,8 @@ class ArticleParser:
         split_points = sorted(set(split_points), key=lambda x: x[0])
 
         if not split_points:
-            logger.warning("No article boundaries found; returning raw text as single article.")
-            return [Article(article_number="1", content=text)]
+            logger.warning("No article boundaries found in document text.")
+            return []
 
         # Slice text between successive split points
         for idx, (pos, art_num) in enumerate(split_points):
