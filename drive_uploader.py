@@ -132,6 +132,7 @@ class GoogleDriveUploader:
             return {}
 
         uploaded_map = {}
+        failed_files = []
         files = [p for p in directory.iterdir() if p.is_file()]
 
         if extensions:
@@ -143,7 +144,15 @@ class GoogleDriveUploader:
                 fid = self.upload_file(f, folder_id, overwrite=overwrite)
                 if fid:
                     uploaded_map[f.name] = fid
-            except Exception as e:
-                logger.error("Failed uploading %s to Drive: %s", f.name, e)
+            except Exception as exc:
+                logger.error("Failed uploading %s to Drive: %s", f.name, exc)
+                failed_files.append(f.name)
+
+        if failed_files:
+            names = ", ".join(failed_files)
+            raise RuntimeError(
+                f"Failed to upload {len(failed_files)} file(s) from {directory}: {names}"
+            )
 
         return uploaded_map
+
