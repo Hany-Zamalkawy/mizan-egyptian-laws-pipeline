@@ -165,12 +165,15 @@
         "البيع والملكية",
         "التقادم"
       ],
-      "source_url": "https://manshurat.org/node/72413",
-      "source_authority": "secondary_repository_copy_prepared_by_ministry_of_finance",
+  "source_url": "https://portal.eta.gov.eg/sites/default/files/2024-10/law-131-1948.pdf",
+  "source_authority": "government_hosted_law_text",
       "consolidation_status": "check_amendments_and_special_laws_before_applying_lease_articles",
-      "data_status": "selected_lease_articles_added_to_citizen_seed",
+  "data_status": "selected_civil_code_articles_added_to_citizen_seed",
       "article_coverage": [
         "147",
+    "181",
+    "182",
+    "183",
         "558",
         "563",
         "565",
