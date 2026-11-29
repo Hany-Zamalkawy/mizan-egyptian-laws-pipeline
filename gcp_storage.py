@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Optional
 
 from google.cloud import storage
+from google.api_core.exceptions import NotFound
 from google.oauth2 import service_account
 
 from config import GCPConfig, LogConfig
@@ -195,7 +196,7 @@ class GCSUploader:
         try:
             self._client.get_bucket(self.bucket_name)
             logger.info("GCS bucket already exists: %s", self.bucket_name)
-        except Exception:
+        except NotFound:
             bucket = self._client.create_bucket(
                 self.bucket_name,
                 location="US",
@@ -254,3 +255,4 @@ def upload_laws_to_gcs(
         "GCS upload complete: %d JSON, %d PDF", len(json_uris), len(pdf_uris)
     )
     return {"json_uris": json_uris, "pdf_uris": pdf_uris}
+
