@@ -23,7 +23,7 @@ class TargetSource:
     custom_endpoint: Optional[str] = None
 
 
-# Registry of verified target legal sources
+# Source directory. Verify each document against the Official Gazette before use.
 TARGET_LEGAL_SOURCES: Dict[str, TargetSource] = {
     # ── 1. Recent Egyptian Laws (2025 - 2026) ─────────────────────────────────
     "contemporary_laws": TargetSource(
@@ -80,3 +80,4 @@ TARGET_LEGAL_SOURCES: Dict[str, TargetSource] = {
 def get_active_sources() -> List[TargetSource]:
     """Returns all active target sources ready for scraping."""
     return list(TARGET_LEGAL_SOURCES.values())
+
